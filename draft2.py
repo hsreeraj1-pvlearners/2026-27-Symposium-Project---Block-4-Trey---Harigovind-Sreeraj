@@ -162,6 +162,7 @@ def drive_distance(distance):
     wait(10)
   left_motor.brake()
   right_motor.brake()
+  return True
 
 def drive_until_obstacle():
   previous_heading = -gyro_sensor.angle()
@@ -180,6 +181,7 @@ def drive_until_obstacle():
     wait(10)
   left_motor.brake()
   right_motor.brake()
+  return True
 
 def plot_surface():
   distance = read_surface_distance()
@@ -229,26 +231,33 @@ def trace_surface():
 
 def turn(angle):
   global robot_angle
+  if angle == 0:
+    return True
   starting_angle = -gyro_sensor.angle()
-  target_angle = starting_angle + angle  
+  target_angle = starting_angle + angle
   if angle > 0:
     left_motor.run(-TURN_SPEED)
     right_motor.run(TURN_SPEED)
-  elif angle < 0:
+  else:
     left_motor.run(TURN_SPEED)
     right_motor.run(-TURN_SPEED)
-  else:
-    return
-  while True:
+  for i in range(MAX_TURN_ITERATIONS):
     current_angle = -gyro_sensor.angle()
     if angle > 0 and current_angle >= target_angle:
-      break
-    elif angle < 0 and current_angle <= target_angle:
-      break
+      left_motor.brake()
+      right_motor.brake()
+      robot_angle = current_angle
+      return True
+    if angle < 0 and current_angle <= target_angle:
+      left_motor.brake()
+      right_motor.brake()
+      robot_angle = current_angle
+      return True
     wait(10)
   left_motor.brake()
   right_motor.brake()
   robot_angle = -gyro_sensor.angle()
+  return False
 
 def update_position(previous_heading, previous_left, previous_right):
   global robot_angle, robot_x, robot_y
