@@ -1,7 +1,7 @@
 import random
 from math import cos, pi, radians, sin
 
-from pybricks.ev3devices import GyroSensor, InfraredSensor, Motor, UltrasonicSensor
+from pybricks.ev3devices import GyroSensor Motor, UltrasonicSensor
 from pybricks.hubs import EV3Brick
 from pybricks.parameters import Port
 from pybricks.tools import wait
@@ -27,7 +27,6 @@ left_motor = Motor(Port.B)
 right_motor = Motor(Port.A)
 ultrasonic_sensor = UltrasonicSensor(Port.S1)
 # Reset gyro sensor (to prevent drift)
-dummy = InfraredSensor(Port.S2)
 wait(1000)
 gyro_sensor = GyroSensor(Port.S2)
 wait(2000)  # The 2-second pause is to ensure the robot stays still
