@@ -10,13 +10,13 @@ from pybricks.tools import wait
   # Raw constants
 DETECTION_DISTANCE = 1500  # Millimeters
 DISTANCE_TOLERANCE = 30  # Millimeters
-DRIVE_SPEED = 65  # Degrees per second
+DRIVE_SPEED = 130  # Degrees per second
 MAX_CORRECTION = 5
 MAX_CORRECTION_STEP = 30  # Millimeters
 SIGNATURE_COUNT = 9
 STEP_LENGTH = 50  # Millimeters
 TARGET_WALL_DISTANCE = 120  # Millimeters
-TURN_SPEED = 13  # Degrees per second
+TURN_SPEED = 52  # Degrees per second
 WHEEL_DIAMETER = 56  # Millimeters
   # Calculated constants
 LOOP_MATCH_TOLERANCE = STEP_LENGTH / 2
