@@ -203,6 +203,30 @@ def read_surface_distance():
     return None
   return distance
 
+def trace_surface():
+  global object_start_index
+  global signature_x, signature_y
+  object_start_index = len(wall_x)
+  signature_x = []
+  signature_y = []
+  while True:
+    if not correct_distance():
+      return False
+    point = plot_surface()
+    if point is None:
+      return False
+    points_collected = len(wall_x) - object_start_index
+    if points_collected == SIGNATURE_COUNT:
+      create_signature()
+    if check_loop(point[0], point[1]):
+      return True
+    if not turn(90):
+      return False
+    if not drive_distance(STEP_LENGTH):
+      return False
+    if not turn(-90):
+      return False
+
 def turn(angle):
   global robot_angle
   starting_angle = -gyro_sensor.angle()
@@ -243,3 +267,9 @@ def update_position(previous_heading, previous_left, previous_right):
   return current_heading, current_left, current_right
 
 # --- Main function loop ---
+while True:
+  if not drive_until_obstacle():
+    continue
+  if not approach_surface():
+    turn(random.randint(-180,180))
+    continue
