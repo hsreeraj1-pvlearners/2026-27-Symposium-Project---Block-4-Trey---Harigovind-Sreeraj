@@ -1,5 +1,5 @@
-import random
 from math import cos, pi, radians, sin
+import random
 
 from pybricks.ev3devices import GyroSensor, InfraredSensor, Motor, UltrasonicSensor
 from pybricks.hubs import EV3Brick
@@ -8,9 +8,9 @@ from pybricks.tools import wait
 
 # --- Constants ---
   # Raw constants
-SPEED = 65  # Degrees per second
+SPEED = 130  # Degrees per second
 OBSTACLE_DISTANCE = 150  # Millimeters
-TURN_SPEED = 13  # Degrees per second
+TURN_SPEED = 2*52  # Degrees per second
 WHEEL_DIAMETER = 56  # Millimeters
   # Calculated Constants
 WHEEL_CIRCUMFERENCE = pi * WHEEL_DIAMETER
@@ -20,7 +20,6 @@ left_motor = Motor(Port.B)
 right_motor = Motor(Port.A)
 ultrasonic_sensor = UltrasonicSensor(Port.S1)
 # Reset gyro sensor (to prevent drift)
-dummy = InfraredSensor(Port.S2)
 wait(1000)
 gyro_sensor = GyroSensor(Port.S2)
 wait(2000)  # The 2-second pause is to ensure the robot stays still
@@ -71,6 +70,14 @@ def plot_obstacle():
   wall_points.append((obstacle_x, obstacle_y))
   wall_x.append(obstacle_x)
   wall_y.append(obstacle_y)
+  ev3.speaker.beep(frequency = 500, duration = 500)
+
+def stop_requested():
+  readable, _, _ = select.select([sys.stdin], [], [], 0)
+  if readable:
+    sys.stdin.readline()
+    return True
+  return False
 
 def turn(angle):
   global robot_angle
@@ -83,7 +90,7 @@ def turn(angle):
     left_motor.run(TURN_SPEED)
     right_motor.run(-TURN_SPEED)
   else:
-    return
+    return True
   while True:
     current_angle = -gyro_sensor.angle()
     if angle > 0 and current_angle >= target_angle:
@@ -95,9 +102,24 @@ def turn(angle):
   right_motor.brake()
   robot_angle = -gyro_sensor.angle()
 
+def wait_for_enter():
+  global stop_flag
+  input()
+  stop_flag = True
+
 # --- Main function loop ---
-while True:
-  drive_until_obstacle()
-  plot_obstacle()
-  random_angle = random.randint(-180, 180)
-  turn(random_angle)
+print("Mapping started.")
+print("Type Ctrl+C to stop and print coordinates.")
+try:
+  while True:
+    drive_until_obstacle()
+    plot_obstacle()
+    random_angle = random.randint(-180, 180)
+    turn(random_angle)
+except KeyboardInterrupt:
+  left_motor.brake()
+  right_motor.brake()
+print("\n--- Mapping Stopped ---")
+print("wall_points =", wall_points)
+print("wall_x =", wall_x)
+print("wall_y =", wall_y)
