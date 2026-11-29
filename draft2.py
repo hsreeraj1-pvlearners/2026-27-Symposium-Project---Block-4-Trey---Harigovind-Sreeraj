@@ -60,7 +60,8 @@ def approach_surface():
       difference,
       MAX_CORRECTION_STEP
     )
-    drive_distance(correction)
+    if not drive_distance(correction):
+      return False
 
 def check_loop(point_x, point_y):
   points_collected = len(wall_x) - object_start_index
@@ -165,23 +166,15 @@ def drive_distance(distance):
   return True
 
 def drive_until_obstacle():
-  previous_heading = -gyro_sensor.angle()
-  previous_left = left_motor.angle()
-  previous_right = right_motor.angle()
-  left_motor.run(DRIVE_SPEED)
-  right_motor.run(DRIVE_SPEED)
-  while ultrasonic_sensor.distance() > DETECTION_DISTANCE:
-    previous_heading, previous_left, previous_right = (
-      update_position(
-        previous_heading,
-        previous_left,
-        previous_right
-      )
-    )
-    wait(10)
-  left_motor.brake()
-  right_motor.brake()
-  return True
+  while True:
+    distance = read_surface_distance()
+    if (distance is not None and distance <= DETECTION_DISTANCE):
+      return True
+    if not drive_distance(STEP_LENGTH):
+      return False
+    if distance is None:
+      if not turn(random.choice([-45,45])):
+        return False
 
 def plot_surface():
   distance = read_surface_distance()
