@@ -1,7 +1,7 @@
 from math import cos, pi, radians, sin
 import random
 
-from pybricks.ev3devices import GyroSensor, InfraredSensor, Motor, UltrasonicSensor
+from pybricks.ev3devices import GyroSensor, Motor, UltrasonicSensor
 from pybricks.hubs import EV3Brick
 from pybricks.parameters import Port
 from pybricks.tools import wait
