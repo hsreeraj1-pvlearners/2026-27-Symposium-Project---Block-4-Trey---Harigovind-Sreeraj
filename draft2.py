@@ -52,9 +52,9 @@ def approach_surface():
     if distance is None:
       return False
     difference = distance - TARGET_WALL_DISTANCE
-    if difference <= DISTANCE_TOLERANCE and difference >= 0:
+    if abs(difference) <= DISTANCE_TOLERANCE:
       return True
-    else:
+    if difference < 0:
       return False
     correction = min(
       difference,
