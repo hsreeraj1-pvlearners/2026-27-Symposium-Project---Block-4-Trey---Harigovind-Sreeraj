@@ -273,3 +273,8 @@ while True:
   if not approach_surface():
     turn(random.randint(-180,180))
     continue
+  completed_loop = trace_surface()
+  if completed_loop:
+    turn(random.randint(-180,180))
+  else:
+    turn(90)
