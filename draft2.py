@@ -198,6 +198,13 @@ def read_surface_distance():
     return None
   return distance
 
+def stop_requested():
+  readable, _, _ = select.select([sys.stdin], [], [], 0)
+  if readable:
+    sys.stdin.readline()
+    return True
+  return False
+
 def trace_surface():
   global object_start_index
   global signature_x, signature_y
@@ -262,15 +269,30 @@ def update_position(previous_heading, previous_left, previous_right):
   robot_angle = current_heading
   return current_heading, current_left, current_right
 
+def wait_for_enter():
+  global stop_flag
+  input()
+  stop_flag = True
+
 # --- Main function loop ---
-while True:
-  if not drive_until_obstacle():
-    continue
-  if not approach_surface():
-    turn(random.randint(-180,180))
-    continue
-  completed_loop = trace_surface()
-  if completed_loop:
-    turn(random.randint(-180,180))
-  else:
-    turn(90)
+print("Mapping started.")
+print("Type Ctrl+C to stop and print coordinates.")
+try:
+  while True:
+    if not drive_until_obstacle():
+      continue
+    if not approach_surface():
+      turn(random.randint(-180,180))
+      continue
+    completed_loop = trace_surface()
+    if completed_loop:
+      turn(random.randint(-180,180))
+    else:
+      turn(90)
+except KeyboardInterrupt:
+  left_motor.brake()
+  right_motor.brake()
+print("\n--- Mapping Stopped ---")
+print("wall_points =", wall_points)
+print("wall_x =", wall_x)
+print("wall_y =", wall_y)
