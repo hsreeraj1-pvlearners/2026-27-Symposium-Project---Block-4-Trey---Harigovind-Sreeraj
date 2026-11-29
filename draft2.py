@@ -241,23 +241,17 @@ def turn(angle):
   else:
     left_motor.run(TURN_SPEED)
     right_motor.run(-TURN_SPEED)
-  for i in range(MAX_TURN_ITERATIONS):
+  while True:
     current_angle = -gyro_sensor.angle()
     if angle > 0 and current_angle >= target_angle:
-      left_motor.brake()
-      right_motor.brake()
-      robot_angle = current_angle
-      return True
+      break
     if angle < 0 and current_angle <= target_angle:
-      left_motor.brake()
-      right_motor.brake()
-      robot_angle = current_angle
-      return True
+      break
     wait(10)
   left_motor.brake()
   right_motor.brake()
   robot_angle = -gyro_sensor.angle()
-  return False
+  return True
 
 def update_position(previous_heading, previous_left, previous_right):
   global robot_angle, robot_x, robot_y
