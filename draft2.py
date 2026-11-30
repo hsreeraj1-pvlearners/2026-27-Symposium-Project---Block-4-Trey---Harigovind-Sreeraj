@@ -106,9 +106,11 @@ def correct_distance():
       MAX_CORRECTION_STEP
     )
     if difference > 0:
-      drive_distance(correction)
+      if not drive_distance(correction):
+        return False
     else:
-      drive_distance(-correction)
+      if not drive_distance(-correction):
+        return False
   distance = read_surface_distance()
   if distance is None:
     return False
@@ -126,6 +128,8 @@ def create_signature():
   ]
 
 def drive_distance(distance):
+  if distance == 0:
+    return True
   previous_heading = -gyro_sensor.angle()
   previous_left = left_motor.angle()
   previous_right = right_motor.angle()
@@ -262,7 +266,12 @@ def update_position(previous_heading, previous_left, previous_right):
   right_distance = (WHEEL_CIRCUMFERENCE * (right_rotation / 360))
   distance = (left_distance + right_distance) / 2
   current_heading = -gyro_sensor.angle()
-  average_heading = (current_heading + previous_heading) / 2
+  heading_change = current_heading - previous_heading
+  if heading_change > 180:
+    heading_change -= 360
+  elif heading_change < -180:
+    heading_change += 360
+  average_heading = (heading_change / 2) + previous_heading
   robot_x += distance * cos(radians(average_heading))
   robot_y += distance * sin(radians(average_heading))
   robot_angle = current_heading
