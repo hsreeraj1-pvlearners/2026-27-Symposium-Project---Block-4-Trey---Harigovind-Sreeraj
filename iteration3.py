@@ -16,30 +16,33 @@ MAX_CORRECTION_STEP = 30  # Millimeters
 SIGNATURE_COUNT = 9
 STEP_LENGTH = 50  # Millimeters
 TARGET_WALL_DISTANCE = 120  # Millimeters
+TILE_SIZE = 450  # Millimeters
 TURN_SPEED = 52  # Degrees per second
 WHEEL_DIAMETER = 56  # Millimeters
   # Calculated constants
 LOOP_MATCH_TOLERANCE = STEP_LENGTH / 2
 WHEEL_CIRCUMFERENCE = pi * WHEEL_DIAMETER
-# Hardware
+# --- Hardware ---
+  # Establish hardware ports
 ev3 = EV3Brick()
 left_motor = Motor(Port.B)
 right_motor = Motor(Port.A)
 ultrasonic_sensor = UltrasonicSensor(Port.S1)
-# Reset gyro sensor (to prevent drift)
+  # Reset gyro sensor (to prevent drift)
 wait(1000)
 gyro_sensor = GyroSensor(Port.S2)
 wait(2000)  # The 2-second pause is to ensure the robot stays still
 gyro_sensor.reset_angle(0)
-# Robot positioning
-robot_angle = 0
-robot_x = 0.00
-robot_y = 0.00
-# Mapping data
+# --- Mapping data ---
+  # General points and coordinates
 wall_points = []
 wall_x = []
 wall_y = []
-# Signature point data
+  # Robot positioning
+robot_angle = 0
+robot_x = 0.00
+robot_y = 0.00
+  # Signature point data
 object_start_index = 0
 signature_x = []
 signature_y = []
