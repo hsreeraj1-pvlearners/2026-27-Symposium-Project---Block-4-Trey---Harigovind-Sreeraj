@@ -48,6 +48,95 @@ signature_x = []
 signature_y = []
 
 # --- Function definitions ---
+def approach_surface():
+  while True:
+    distance = read_surface_distance()
+    if distance is None:
+      return False
+    difference = distance - TARGET_WALL_DISTANCE
+    if abs(difference) <= DISTANCE_TOLERANCE:
+      return True
+    if difference < 0:
+      return False
+    correction = min(
+      difference,
+      MAX_CORRECTION_STEP
+    )
+    if not drive_distance(correction):
+      return False
+
+def correct_distance():
+  for i in range(MAX_CORRECTION):
+    distance = read_surface_distance()
+    if distance is None:
+      return False
+    difference = distance - TARGET_WALL_DISTANCE
+    if abs(difference) <= DISTANCE_TOLERANCE:
+      return True
+    correction = min(
+      abs(difference),
+      MAX_CORRECTION_STEP
+    )
+    if difference > 0:
+      if not drive_distance(correction):
+        return False
+    else:
+      if not drive_distance(-correction):
+        return False
+  distance = read_surface_distance()
+  if distance is None:
+    return False
+  return abs(
+    distance - TARGET_WALL_DISTANCE
+  ) <= DISTANCE_TOLERANCE
+
+def drive_distance(distance):
+  if distance == 0:
+    return True
+  previous_heading = -gyro_sensor.angle()
+  previous_left = left_motor.angle()
+  previous_right = right_motor.angle()
+  start_left = previous_left
+  start_right = previous_right
+  target_distance = abs(distance)
+  if distance >= 0:
+    direction = 1
+  else:
+    direction = -1
+  left_motor.run(direction * DRIVE_SPEED)
+  right_motor.run(direction * DRIVE_SPEED)
+  while True:
+    previous_heading, previous_left, previous_right = (
+      update_position(
+        previous_heading,
+        previous_left,
+        previous_right
+      )
+    )
+    left_travel = (
+      (left_motor.angle() - start_left)
+      / 360
+    ) * WHEEL_CIRCUMFERENCE
+    right_travel = (
+      (right_motor.angle() - start_right)
+      / 360
+    ) * WHEEL_CIRCUMFERENCE
+    average_travel = (
+      direction * (left_travel + right_travel) / 2
+    )
+    if average_travel >= target_distance :
+      break
+    wait(10)
+  left_motor.brake()
+  right_motor.brake()
+  return True
+
+def read_surface_distance():
+  for i in range(5):
+    distance = ultrasonic_sensor.distance()
+    if distance < 2550:
+      return distance
+  return None
 
 def stop_requested():
   readable, _, _ = select.select([sys.stdin], [], [], 0)
@@ -55,6 +144,51 @@ def stop_requested():
     sys.stdin.readline()
     return True
   return False
+
+def turn(angle):
+  global robot_angle
+  if angle == 0:
+    return True
+  starting_angle = -gyro_sensor.angle()
+  target_angle = starting_angle + angle
+  if angle > 0:
+    left_motor.run(-TURN_SPEED)
+    right_motor.run(TURN_SPEED)
+  else:
+    left_motor.run(TURN_SPEED)
+    right_motor.run(-TURN_SPEED)
+  while True:
+    current_angle = -gyro_sensor.angle()
+    if angle > 0 and current_angle >= target_angle:
+      break
+    if angle < 0 and current_angle <= target_angle:
+      break
+    wait(10)
+  left_motor.brake()
+  right_motor.brake()
+  robot_angle = -gyro_sensor.angle()
+  return True
+
+def update_position(previous_heading, previous_left, previous_right):
+  global robot_angle, robot_x, robot_y
+  current_left = left_motor.angle()
+  current_right = right_motor.angle()
+  left_rotation = current_left - previous_left
+  right_rotation = current_right - previous_right
+  left_distance = (WHEEL_CIRCUMFERENCE * (left_rotation / 360))
+  right_distance = (WHEEL_CIRCUMFERENCE * (right_rotation / 360))
+  distance = (left_distance + right_distance) / 2
+  current_heading = -gyro_sensor.angle()
+  heading_change = current_heading - previous_heading
+  if heading_change > 180:
+    heading_change -= 360
+  elif heading_change < -180:
+    heading_change += 360
+  average_heading = (heading_change / 2) + previous_heading
+  robot_x += distance * cos(radians(average_heading))
+  robot_y += distance * sin(radians(average_heading))
+  robot_angle = current_heading
+  return current_heading, current_left, current_right
 
 def wait_for_enter():
   global stop_flag
