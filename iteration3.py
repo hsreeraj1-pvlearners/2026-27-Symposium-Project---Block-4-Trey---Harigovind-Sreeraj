@@ -38,6 +38,13 @@ gyro_sensor.reset_angle(0)
 wall_points = []
 wall_x = []
 wall_y = []
+  # Grid initializing
+grid = {
+  (0,0: {
+    "state": "origin",
+    "boundary": False
+  }
+}
   # Robot positioning
 robot_angle = 0
 robot_x = 0.00
@@ -64,6 +71,27 @@ def approach_surface():
     )
     if not drive_distance(correction):
       return False
+
+def check_loop(point_x, point_y):
+  points_collected = len(wall_x) - object_start_index
+  if len(signature_x) != SIGNATURE_COUNT:
+    return False
+  if points_collected < SIGNATURE_COUNT * 2:
+    return False
+  first_index = len(wall_x) - SIGNATURE_COUNT
+  for i in range(SIGNATURE_COUNT - 1):
+    point_index = first_index + i
+    if not check_signature(
+      wall_x[point_index],
+      wall_y[point_index],
+      i
+    ):
+      return False
+  return check_signature(
+    point_x,
+    point_y,
+    SIGNATURE_COUNT - 1
+  )
 
 def correct_distance():
   for i in range(MAX_CORRECTION):
@@ -130,6 +158,22 @@ def drive_distance(distance):
   left_motor.brake()
   right_motor.brake()
   return True
+
+def plot_surface():
+  distance = read_surface_distance()
+  if distance is None:
+    return None
+  surface_x = (
+    robot_x + distance * cos(radians(robot_angle))
+  )
+  surface_y = (
+    robot_y + distance * sin(radians(robot_angle))
+  )
+  wall_points.append((surface_x, surface_y))
+  wall_x.append(surface_x)
+  wall_y.append(surface_y)
+  ev3.speaker.beep(500, 500)
+  return surface_x, surface_y
 
 def read_surface_distance():
   for i in range(5):
