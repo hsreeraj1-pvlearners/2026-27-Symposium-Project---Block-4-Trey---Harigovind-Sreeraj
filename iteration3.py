@@ -332,7 +332,35 @@ def scan_tile():
     turn(SCAN_INCREMENT)
 
 def select_next_tile():
-  # Insert code
+  potential_tiles = [
+    candidate
+    for candidate, information in grid.items()
+    if information["state"] == POTENTIAL
+    and not information["boundary"]
+  ]
+  if not potential_tiles:
+    return None
+  random.shuffle(potential_tiles)
+  potential_tiles.sort(
+    key = lambda candidate:(
+      abs(candidate[0] - tile[0])
+      + abs(candidate[1] - tile[1])
+    )
+  )
+  for candidate in potential_tiles:
+    path = find_tile_path(tile, candidate)
+    if path is not None:
+      return candidate
+  return None
+
+def shuffle_along_surface():
+  if not turn(90):
+    return False
+  if not drive_distance(STEP_LENGTH):
+    return False
+  if not turn (-90):
+    return False
+  return True
 
 def stop_requested():
   readable, _, _ = select.select([sys.stdin], [], [], 0)
