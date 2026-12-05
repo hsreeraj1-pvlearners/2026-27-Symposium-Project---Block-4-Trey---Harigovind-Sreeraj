@@ -15,7 +15,7 @@ MAX_CORRECTION = 5
 MAX_CORRECTION_STEP = 30  # Millimeters
 SIGNATURE_COUNT = 9
 STEP_LENGTH = 50  # Millimeters
-TARGET_WALL_DISTANCE = 120  # Millimeters
+TARGET_WALL_DISTANCE = 180  # Millimeters
 TURN_SPEED = 52  # Degrees per second
 WHEEL_DIAMETER = 56  # Millimeters
   # Calculated constants
@@ -53,16 +53,14 @@ def approach_surface():
     difference = distance - TARGET_WALL_DISTANCE
     if abs(difference) <= DISTANCE_TOLERANCE:
       return True
+    if difference < 0:
+      return False
     correction = min(
       difference,
       MAX_CORRECTION_STEP
     )
-    if 0 < difference < 15:
-      if not drive_distance(correction):
-        return False
-    else:
-      if not drive_distance(-correction):
-        return False
+    if not drive_distance(correction):
+      return False
 
 def check_loop(point_x, point_y):
   points_collected = len(wall_x) - object_start_index
@@ -99,6 +97,7 @@ def correct_distance():
   for i in range(MAX_CORRECTION):
     distance = read_surface_distance()
     if distance is None:
+      print("CORRECTION FAILED: Invalid sensor reading")
       return False
     difference = distance - TARGET_WALL_DISTANCE
     if abs(difference) <= DISTANCE_TOLERANCE:
@@ -115,10 +114,16 @@ def correct_distance():
         return False
   distance = read_surface_distance()
   if distance is None:
+    print("CORRECTION FAILED: Invalid sensor reading")
     return False
   return abs(
     distance - TARGET_WALL_DISTANCE
   ) <= DISTANCE_TOLERANCE
+  if distance_error > DISTANCE_TOLERANCE:
+        print("CORRECTION FAILED")
+        print("Final distance:", distance)
+        print("Distance error:", distance_error)
+  return distance_error <= DISTANCE_TOLERANCE
 
 def create_signature():
   global signature_x, signature_y
@@ -166,11 +171,9 @@ def drive_distance(distance):
     if average_travel >= target_distance :
       break
     wait(10)
-finally:
   left_motor.brake()
   right_motor.brake()
-robot_angle = -gyro_sensor.angle()
-return True
+  return True
 
 def drive_until_obstacle():
   while True:
@@ -196,6 +199,7 @@ def plot_surface():
   wall_points.append((surface_x, surface_y))
   wall_x.append(surface_x)
   wall_y.append(surface_y)
+  ev3.speaker.beep(frequency = 500, duration = 500)
   return surface_x, surface_y
 
 def read_surface_distance():
@@ -215,14 +219,17 @@ def stop_requested():
 def trace_surface():
   global object_start_index
   global signature_x, signature_y
-  object_start_index = len(wall_x)
-  signature_x = []
-  signature_y = []
+  if not restart:
+    object_start_index = len(wall_x)
+    signature_x = []
+    signature_y = []
   while True:
     if not correct_distance():
+      print("TRACE STOP: Distance correction failed")
       return False
     point = plot_surface()
     if point is None:
+      print("TRACE STOP: No surface reading")
       return False
     points_collected = len(wall_x) - object_start_index
     if points_collected == SIGNATURE_COUNT:
@@ -231,6 +238,16 @@ def trace_surface():
       return True
     if not turn(90):
       return False
+    distance = read_surface_distance()
+    if (
+      distance is not None
+      and distance <= DETECTION_DISTANCE
+    ):
+      print("CORNER DETECTED")
+      if not approach_surface():
+        print("CORNER APPROACH FAILED")
+        return False
+      return "new_wall"
     if not drive_distance(STEP_LENGTH):
       return False
     if not turn(-90):
@@ -296,9 +313,16 @@ try:
     if not approach_surface():
       turn(random.randint(-180,180))
       continue
-    completed_loop = trace_surface()
-    if completed_loop:
-      turn(random.randint(-180,180))
+    result = trace_surface()
+    if result == "new_wall":
+      print("Restarting surface trace on new wall.")
+      completed_loop = trace_surface()
+      if completed_loop:
+        turn(random.randint(-180,180))
+      else:
+        turn(90)
+    elif result is True:
+      turn (random.randint(-180, 180))
     else:
       turn(90)
 except KeyboardInterrupt:
