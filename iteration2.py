@@ -53,14 +53,16 @@ def approach_surface():
     difference = distance - TARGET_WALL_DISTANCE
     if abs(difference) <= DISTANCE_TOLERANCE:
       return True
-    if difference < 0:
-      return False
     correction = min(
       difference,
       MAX_CORRECTION_STEP
     )
-    if not drive_distance(correction):
-      return False
+    if 0 < difference < 15:
+      if not drive_distance(correction):
+        return False
+    else:
+      if not drive_distance(-correction):
+        return False
 
 def check_loop(point_x, point_y):
   points_collected = len(wall_x) - object_start_index
@@ -164,9 +166,11 @@ def drive_distance(distance):
     if average_travel >= target_distance :
       break
     wait(10)
+finally:
   left_motor.brake()
   right_motor.brake()
-  return True
+robot_angle = -gyro_sensor.angle()
+return True
 
 def drive_until_obstacle():
   while True:
