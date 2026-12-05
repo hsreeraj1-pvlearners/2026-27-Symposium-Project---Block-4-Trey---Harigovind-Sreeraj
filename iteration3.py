@@ -1,5 +1,5 @@
 import random
-from math import cos, pi, radians, sin
+from math import cos, floor, pi, radians, sin
 
 from pybricks.ev3devices import GyroSensor, Motor, UltrasonicSensor
 from pybricks.hubs import EV3Brick
@@ -158,6 +158,21 @@ def drive_distance(distance):
   left_motor.brake()
   right_motor.brake()
   return True
+
+def get_tile_center(tile):
+  tile_x, tile_y = tile
+  return (
+    tile_x * TILE_SIZE,
+    tile_y * TILE_SIZE
+  )
+
+def get_tile_coordinates(x, y):
+  tile_x = floor((x / TILE_SIZE) + 0.5)
+  tile_y = floor((y / TILE_SIZE) + 0.5)
+  return tile_x, tile_y
+
+def normalize_angle(angle):
+  return (angle + 180) % 360 - 180
 
 def plot_surface():
   distance = read_surface_distance()
