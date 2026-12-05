@@ -46,6 +46,7 @@ gyro_sensor.reset_angle(0)
 wall_points = []
 wall_x = []
 wall_y = []
+current_tile = (0,0)
   # Grid initializing
 grid = {
   (0,0: {
@@ -53,6 +54,9 @@ grid = {
     "boundary": False
   }
 }
+  # Movement history
+motion_history = []
+record_motion = True
   # Robot positioning
 robot_angle = 0
 robot_x = 0.00
@@ -294,7 +298,38 @@ def read_surface_distance():
   return None
 
 def return_to_position():
-  # Insert code
+  global record_motion
+  record_motion = False
+  for movement_type, value in reversed(motion_history):
+    if movement_type == "drive":
+      drive_distance(-value)
+    elif movement_type == "turn":
+      turn(-value)
+  record_motion = True
+  motion_history.clear()
+
+def scan_tile():
+  for i in range(SCAN_STEPS):
+    distance = read_surface_distance()
+    if distance is not None and distance <= DETECTION_DISTANCE:
+      possible_x = (
+        robot_x
+        + distance * cos(radians(robot_angle))
+      )
+      possible_y = (
+        robot_y
+        + distance * sin(radians(robot_angle))
+      )
+      landmark = find_landmark_match(
+        possible_x,
+        possible_y
+      )
+      if landmark is None:
+        motion_history.clear()
+        if approach_surface():
+          trace_surface()
+        return_to_position()
+    turn(SCAN_INCREMENT)
 
 def select_next_tile():
   # Insert code
