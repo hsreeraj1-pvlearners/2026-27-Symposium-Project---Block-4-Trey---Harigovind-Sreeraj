@@ -34,6 +34,68 @@ wall_x = []
 wall_y = []
 
 # --- Function Definitions ---
+def drive_distance(distance):
+    global robot_x, robot_y, robot_angle
+    previous_heading = -gyro_sensor.angle()
+    previous_left_angle = left_motor.angle()
+    previous_right_angle = right_motor.angle()
+    start_left_angle = previous_left_angle
+    start_right_angle = previous_right_angle
+    if distance >= 0:
+        direction = 1
+    else:
+        direction = -1
+    target_distance = abs(distance)
+    left_motor.run(direction * SPEED)
+    right_motor.run(direction * SPEED)
+    while True:
+        current_left_angle = left_motor.angle()
+        current_right_angle = right_motor.angle()
+        left_rotation = current_left_angle - previous_left_angle
+        right_rotation = current_right_angle - previous_right_angle
+        left_distance = (
+            left_rotation / 360
+        ) * WHEEL_CIRCUMFERENCE
+        right_distance = (
+            right_rotation / 360
+        ) * WHEEL_CIRCUMFERENCE
+        movement_distance = (
+            left_distance + right_distance
+        ) / 2
+        current_heading = -gyro_sensor.angle()
+        heading_change = current_heading - previous_heading
+        if heading_change > 180:
+            heading_change -= 360
+        elif heading_change < -180:
+            heading_change += 360
+        average_heading = (
+            previous_heading + heading_change / 2
+        )
+        robot_x += (
+            movement_distance * cos(radians(average_heading))
+        )
+        robot_y += (
+            movement_distance * sin(radians(average_heading))
+        )
+        robot_angle = current_heading
+        previous_heading = current_heading
+        previous_left_angle = current_left_angle
+        previous_right_angle = current_right_angle
+        left_travel = (
+            (current_left_angle - start_left_angle) / 360
+        ) * WHEEL_CIRCUMFERENCE
+        right_travel = (
+            (current_right_angle - start_right_angle) / 360
+        ) * WHEEL_CIRCUMFERENCE
+        average_travel = direction * (
+            left_travel + right_travel
+        ) / 2
+        if average_travel >= target_distance:
+            break
+        wait(10)
+    left_motor.brake()
+    right_motor.brake()
+
 def drive_until_obstacle():
   global robot_x, robot_y, robot_angle
   previous_heading = -gyro_sensor.angle()
