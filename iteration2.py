@@ -119,11 +119,6 @@ def correct_distance():
   return abs(
     distance - TARGET_WALL_DISTANCE
   ) <= DISTANCE_TOLERANCE
-  if distance_error > DISTANCE_TOLERANCE:
-        print("CORRECTION FAILED")
-        print("Final distance:", distance)
-        print("Distance error:", distance_error)
-  return distance_error <= DISTANCE_TOLERANCE
 
 def create_signature():
   global signature_x, signature_y
@@ -216,7 +211,7 @@ def stop_requested():
     return True
   return False
 
-def trace_surface():
+def trace_surface(restart = False):
   global object_start_index
   global signature_x, signature_y
   if not restart:
@@ -314,14 +309,10 @@ try:
       turn(random.randint(-180,180))
       continue
     result = trace_surface()
-    if result == "new_wall":
+    while result == "new_wall":
       print("Restarting surface trace on new wall.")
-      completed_loop = trace_surface()
-      if completed_loop:
-        turn(random.randint(-180,180))
-      else:
-        turn(90)
-    elif result is True:
+      result = trace_surface(restart=True)
+    if result is True:
       turn (random.randint(-180, 180))
     else:
       turn(90)
