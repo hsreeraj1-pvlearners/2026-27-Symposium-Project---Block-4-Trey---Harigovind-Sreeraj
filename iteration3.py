@@ -41,7 +41,7 @@ wall_y = []
   # Grid initializing
 grid = {
   (0,0: {
-    "state": "origin",
+    "state": ORIGIN,
     "boundary": False
   }
 }
@@ -53,8 +53,16 @@ robot_y = 0.00
 object_start_index = 0
 signature_x = []
 signature_y = []
+  # Tile states
+POTENTIAL = "potential"
+IN_PROGRESS = "in_progress"
+COMPLETED = "completed"
+ORIGIN = "origin"
 
-# --- Function definitions ---
+# ======================================================================
+# Function definitions
+# ======================================================================
+
 def approach_surface():
   while True:
     distance = read_surface_distance()
@@ -73,25 +81,10 @@ def approach_surface():
       return False
 
 def check_loop(point_x, point_y):
-  points_collected = len(wall_x) - object_start_index
-  if len(signature_x) != SIGNATURE_COUNT:
-    return False
-  if points_collected < SIGNATURE_COUNT * 2:
-    return False
-  first_index = len(wall_x) - SIGNATURE_COUNT
-  for i in range(SIGNATURE_COUNT - 1):
-    point_index = first_index + i
-    if not check_signature(
-      wall_x[point_index],
-      wall_y[point_index],
-      i
-    ):
-      return False
-  return check_signature(
-    point_x,
-    point_y,
-    SIGNATURE_COUNT - 1
-  )
+  # Refine in interation 2 and duplicate here
+
+def check_signature(point_x, point_y, signature_index):
+  # Refine in iteration 2 and duplicate here
 
 def correct_distance():
   for i in range(MAX_CORRECTION):
@@ -117,6 +110,15 @@ def correct_distance():
   return abs(
     distance - TARGET_WALL_DISTANCE
   ) <= DISTANCE_TOLERANCE
+
+def correct_position_from_landmark(point_x, point_y):
+  # Insert code
+
+def create_neighbor_tiles():
+  # Insert code
+
+def create_signature():
+  # Refine from iteration 2 and duplicate her
 
 def drive_distance(distance):
   if distance == 0:
@@ -158,6 +160,12 @@ def drive_distance(distance):
   left_motor.brake()
   right_motor.brake()
   return True
+
+def find_landmark_match(point_x, point_y):
+  # Insert code
+
+def find_tile_path(start_tile, goal_tile):
+  # Insert code
 
 def get_adjacent_tiles(tile):
   tile_x, tile_y = tile
@@ -272,7 +280,10 @@ def wait_for_enter():
   input()
   stop_flag = True
 
-# --- Main function loop ---
+# ======================================================================
+# Main function loop
+# ======================================================================
+
 print("Mapping started.")
 print("Type Ctrl+C to stop and print coordinates.")
 try:
