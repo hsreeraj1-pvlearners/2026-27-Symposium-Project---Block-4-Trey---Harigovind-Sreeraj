@@ -159,6 +159,15 @@ def drive_distance(distance):
   right_motor.brake()
   return True
 
+def get_adjacent_tiles(tile):
+  tile_x, tile_y = tile
+  return [
+    (tile_x + 1, tile_y),  # One to the right
+    (tile_x - 1, tile_y),  # One to the left
+    (tile_x, tile_y + 1),  # One up
+    (tile_x, tile_y - 1)  # One down
+  ]
+
 def get_tile_center(tile):
   tile_x, tile_y = tile
   return (
@@ -197,6 +206,12 @@ def read_surface_distance():
       return distance
   return None
 
+def return_to_position():
+  # Insert code
+
+def select_next_tile():
+  # Insert code
+
 def stop_requested():
   readable, _, _ = select.select([sys.stdin], [], [], 0)
   if readable:
@@ -227,6 +242,9 @@ def turn(angle):
   right_motor.brake()
   robot_angle = -gyro_sensor.angle()
   return True
+
+def update_boundary_tiles():
+  # Insert code
 
 def update_position(previous_heading, previous_left, previous_right):
   global robot_angle, robot_x, robot_y
