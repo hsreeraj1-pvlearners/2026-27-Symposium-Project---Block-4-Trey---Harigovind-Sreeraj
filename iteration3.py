@@ -1,5 +1,5 @@
 import random
-from math import cos, floor, pi, radians, sin
+from math import atan2, cos, degrees, floor, pi, radians, sin
 
 from pybricks.ev3devices import GyroSensor, Motor, UltrasonicSensor
 from pybricks.hubs import EV3Brick
@@ -383,6 +383,25 @@ def trace_surface():
     if not shuffle_along_surface():
       return False
 
+def travel_to_tile(start_tile, goal_tile):
+  path = find_tile_path(start_tile, goal_tile)
+  if path is None:
+    return False
+  for next_tile in path [1]:
+    target_x, target_y = get_tile_center(next_tile)
+    difference_x = target_x - robot_x
+    difference_y = target_y - robot_y
+    target_angle = normalize_angle(
+      degrees(atan2(difference_y, difference_x))
+    )
+    turn(normalize_angle(target_angle - robot_angle))
+    distance = sqrt(
+      difference_x ** 2 + difference_y ** 2
+    )
+    if not drive_distance(distance):
+      return False
+  return True
+
 def turn(angle):
   global robot_angle
   if angle == 0:
@@ -408,7 +427,9 @@ def turn(angle):
   return True
 
 def update_boundary_tiles():
-  # Insert code
+  for i in grid.values():
+    if information["boundary"]:
+      information["state"] = BOUNDARY
 
 def update_position(previous_heading, previous_left, previous_right):
   global robot_angle, robot_x, robot_y
