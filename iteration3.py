@@ -369,6 +369,20 @@ def stop_requested():
     return True
   return False
 
+def trace_surface():
+  if not create_signature():
+    return False
+  while True:
+    if not correct_distance():
+      return False
+    point = plot_surface()
+    if point is None:
+      return False
+    if check_loop(point[0], point[1]):
+      return True
+    if not shuffle_along_surface():
+      return False
+
 def turn(angle):
   global robot_angle
   if angle == 0:
