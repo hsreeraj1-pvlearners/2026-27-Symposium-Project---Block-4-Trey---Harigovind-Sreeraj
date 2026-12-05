@@ -222,7 +222,29 @@ def find_landmark_match(point_x, point_y):
     return closest_point
 
 def find_tile_path(start_tile, goal_tile):
-  # Insert code
+  queue = [start_tile]
+  previous = {start_tile: None}
+  while queue:
+    current = queue.pop(0)
+    if current == goal_tile:
+      break
+    for i in get_adjacent_tiles(current):
+      if i not in grid:
+        continue
+      if grid[i]["boundary"]:
+        continue
+      if i not in previous:
+        previous[i] = current
+        queue.append(i)
+  if goal_tile not in previous:
+      return None
+  path = []
+  current = goal_tile
+  while current is not None:
+    path.append(current)
+    current = previous[current]
+  path.reverse()
+  return path
 
 def get_adjacent_tiles(tile):
   tile_x, tile_y = tile
