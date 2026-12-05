@@ -139,10 +139,23 @@ def correct_distance():
   ) <= DISTANCE_TOLERANCE
 
 def correct_position_from_landmark(point_x, point_y):
-  # Insert code
+  global robot_x, robot_y
+  robot_x = (
+    point_x
+    - TARGET_WALL_DISTANCE * cos(radians(robot_angle))
+  )
+  robot_y = (
+    point_y
+    - TARGET_WALL_DISTANCE * sin(radians(robot_angle))
+  )
 
 def create_neighbor_tiles():
-  # Insert code
+  for i in get_adjacent_tiles(tile):
+    if i not in grid:
+      grid[i] = {
+        "state": POTENTIAL,
+        "boundary": False
+      }
 
 def create_signature():
   global signature_x, signature_y
