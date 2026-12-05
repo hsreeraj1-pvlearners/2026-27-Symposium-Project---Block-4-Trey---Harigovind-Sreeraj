@@ -15,7 +15,7 @@ MAX_CORRECTION = 5
 MAX_CORRECTION_STEP = 30  # Millimeters
 SIGNATURE_COUNT = 9
 STEP_LENGTH = 50  # Millimeters
-TARGET_WALL_DISTANCE = 180  # Millimeters
+TARGET_WALL_DISTANCE = 250  # Millimeters
 TURN_SPEED = 52  # Degrees per second
 WHEEL_DIAMETER = 56  # Millimeters
   # Calculated constants
@@ -236,7 +236,7 @@ def trace_surface(restart = False):
     distance = read_surface_distance()
     if (
       distance is not None
-      and distance <= DETECTION_DISTANCE
+      and distance <= TARGET_WALL_DISTANCE
     ):
       print("CORNER DETECTED")
       if not approach_surface():
@@ -245,7 +245,7 @@ def trace_surface(restart = False):
       point = plot_surface()
       if point is None:
         print("NEW WALL PLOT FAILED")
-      return "new_wall"
+        return "new_wall"
     if not drive_distance(STEP_LENGTH):
       return False
     if not turn(-90):
