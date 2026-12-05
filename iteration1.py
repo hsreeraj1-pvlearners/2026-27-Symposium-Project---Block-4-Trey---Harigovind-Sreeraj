@@ -8,9 +8,9 @@ from pybricks.tools import wait
 
 # --- Constants ---
   # Raw constants
-SPEED = 130  # Degrees per second
-OBSTACLE_DISTANCE = 150  # Millimeters
-TURN_SPEED = 2*52  # Degrees per second
+SPEED = 195  # Degrees per second
+OBSTACLE_DISTANCE = 600  # Millimeters
+TURN_SPEED = 104  # Degrees per second
 WHEEL_DIAMETER = 56  # Millimeters
   # Calculated Constants
 WHEEL_CIRCUMFERENCE = pi * WHEEL_DIAMETER
@@ -71,6 +71,8 @@ def plot_obstacle():
   wall_x.append(obstacle_x)
   wall_y.append(obstacle_y)
   ev3.speaker.beep(frequency = 500, duration = 500)
+  drive_distance(-100)
+  wait(1000)
 
 def stop_requested():
   readable, _, _ = select.select([sys.stdin], [], [], 0)
