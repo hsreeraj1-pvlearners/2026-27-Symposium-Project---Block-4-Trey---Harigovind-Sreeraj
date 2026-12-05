@@ -465,8 +465,35 @@ print("Mapping started.")
 print("Type Ctrl+C to stop and print coordinates.")
 try:
   while True:
-    # --- Main loop goes here ---
+    grid[current_tile]["state"] = IN_PROGRESS
+    print("Scanning tile:", current_tile)
+    scan_tile()
+    grid[current_tile]["state"] = COMPLETED
+    create_neighbor_tiles(current_tile)
+    update_boundary_tiles()
+    next_tile = select_next_tile(current_tile)
+    if next_tile is None:
+      print("No reachable potential tiles remain.")
+      break
+    explored_tiles = sum(
+      1
+      for information in grid.values()
+      if information["state"] in (
+        IN_PROGRESS,
+        COMPLETED,
+        ORIGIN
+      )
+    )
+    if explored_tiles >= MAX_EXPLORED_TILES:
+      print("Exploration limit reached.")
+      break
+    if not travel_to_tile(current_tile, next_tile):
+      print("Could not reach the next tile.")
+      break
+    current_tile = next_tile
 except KeyboardInterrupt:
+  print("Mapping interrupted.")
+finally:
   left_motor.brake()
   right_motor.brake()
 print("\n--- Mapping Stopped ---")
