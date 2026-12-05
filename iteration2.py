@@ -242,6 +242,9 @@ def trace_surface(restart = False):
       if not approach_surface():
         print("CORNER APPROACH FAILED")
         return False
+      point = plot_surface()
+      if point is None:
+        print("NEW WALL PLOT FAILED")
       return "new_wall"
     if not drive_distance(STEP_LENGTH):
       return False
