@@ -11,16 +11,24 @@ from pybricks.tools import wait
 DETECTION_DISTANCE = 1500  # Millimeters
 DISTANCE_TOLERANCE = 30  # Millimeters
 DRIVE_SPEED = 130  # Degrees per second
+LANDMARK_MATCH_TOLERANCE = 75  # Millimeters
 MAX_CORRECTION = 5
 MAX_CORRECTION_STEP = 30  # Millimeters
+SCAN_INCREMENT = 30  # Degrees
 SIGNATURE_COUNT = 9
 STEP_LENGTH = 50  # Millimeters
 TARGET_WALL_DISTANCE = 120  # Millimeters
 TILE_SIZE = 450  # Millimeters
 TURN_SPEED = 52  # Degrees per second
 WHEEL_DIAMETER = 56  # Millimeters
+  # Tile states
+POTENTIAL = "potential"
+IN_PROGRESS = "in_progress"
+COMPLETED = "completed"
+ORIGIN = "origin"
   # Calculated constants
 LOOP_MATCH_TOLERANCE = STEP_LENGTH / 2
+SCAN_STEPS = 360 // SCAN_INCREMENT
 WHEEL_CIRCUMFERENCE = pi * WHEEL_DIAMETER
 # --- Hardware ---
   # Establish hardware ports
@@ -53,11 +61,6 @@ robot_y = 0.00
 object_start_index = 0
 signature_x = []
 signature_y = []
-  # Tile states
-POTENTIAL = "potential"
-IN_PROGRESS = "in_progress"
-COMPLETED = "completed"
-ORIGIN = "origin"
 
 # ======================================================================
 # Function definitions
@@ -81,10 +84,34 @@ def approach_surface():
       return False
 
 def check_loop(point_x, point_y):
-  # Refine in interation 2 and duplicate here
+  if len(signature_x) != SIGNATURE_COUNT:
+    return False
+  if points_collected < SIGNATURE_COUNT * 2:
+    return False
+  first_index = len(wall_x) - SIGNATURE_COUNT
+  for i in range(SIGNATURE_COUNT - 1):
+    point_index = first_index + i
+    if not check_signature(
+      wall_x[point_index],
+      wall_y[point_index],
+      i
+    ):
+      return False
+  return check_signature(
+    point_x,
+    point_y,
+    SIGNATURE_COUNT - 1
+  )
 
 def check_signature(point_x, point_y, signature_index):
-  # Refine in iteration 2 and duplicate here
+  if signature_index < 0 or signature_index >= SIGNATURE_COUNT:
+    return False
+  difference_x = point_x - signature_x[signature_index]
+  difference_y = point_y - signature_y[signature_index]
+  distance_squared = (
+    difference_x ** 2 + difference_y ** 2
+  )
+  return distance_squared <= LOOP_MATCH_TOLERANCE ** 2
 
 def correct_distance():
   for i in range(MAX_CORRECTION):
@@ -118,7 +145,13 @@ def create_neighbor_tiles():
   # Insert code
 
 def create_signature():
-  # Refine from iteration 2 and duplicate her
+  global signature_x, signature_y
+  signature_x = wall_x[
+    object_start_index:object_start_index + SIGNATURE_COUNT
+  ]
+  signature_y = wall_y[
+    object_start_index:object_start_index + SIGNATURE_COUNT
+  ]
 
 def drive_distance(distance):
   if distance == 0:
