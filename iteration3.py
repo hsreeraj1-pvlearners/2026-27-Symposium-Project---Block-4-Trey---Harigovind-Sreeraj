@@ -208,7 +208,18 @@ def drive_distance(distance):
   return True
 
 def find_landmark_match(point_x, point_y):
-  # Insert code
+  closest_point = None
+  closest_distance = LANDMARK_MATCH_TOLERANCE
+  for x, y in wall_points:
+    difference_x = point_x - x
+    difference_y = point_y - y
+    distance = sqrt(
+      difference_x ** 2 + difference_y ** 2
+    )
+    if distance <= closest_distance:
+      closest_distance = distance
+      closest_point = (x, y)
+    return closest_point
 
 def find_tile_path(start_tile, goal_tile):
   # Insert code
